@@ -1,0 +1,472 @@
+
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>2027 羊年年会管理 | 2027 Year of the Goat Admin</title>
+<style>
+/* ====== 像素风基础 ====== */
+*{
+  box-sizing:border-box;
+  image-rendering:pixelated;
+  image-rendering:-moz-crisp-edges;
+  image-rendering:crisp-edges;
+  font-family:'Press Start 2P',SimSun,monospace;
+  font-size:10px;
+  color:#fde5a4;
+}
+body{
+  margin:0;
+  padding:20px;
+  background:#6c9b2f;
+  background-image:
+    repeating-conic-gradient(#5a8228 0% 25%, #6c9b2f 0% 50%);
+  background-size:32px 32px;
+  box-shadow:inset 0 0 0 1px #4a6c20;
+  min-height:100vh;
+}
+a{color:inherit;text-decoration:none;}
+
+/* ====== 像素标题 & 状态灯 ====== */
+.pixel-title{
+  display:flex;
+  align-items:center;
+  gap:8px;
+  font-size:50px;
+  text-shadow:2px 2px 0 #5d2c0f;
+  margin:0 0 20px;
+}
+/* 长方形像素状态条 */
+.pixel-bar{
+  display:inline-block;
+  width:40px;          /* 长度 */
+  height:20px;          /* 厚度 */
+  margin-left:8px;
+  border:2px solid #000;
+  image-rendering:pixelated;
+}
+.pixel-bar.on {background:#3aff00;}
+.pixel-bar.off{background:#ff3030;}
+
+
+/* ====== 像素按钮 ====== */
+.pixel-btn{
+  display:inline-block;
+  padding:6px 10px;
+  margin:4px 4px 4px 0;
+  background:#8b4513;
+  border:4px solid #5d2c0f;
+  box-shadow:0 0 0 2px #3e1e0a,2px 2px 0 #3e1e0a;
+  cursor:pointer;
+  transition:none;
+}
+.pixel-btn:hover{background:#6b8e23;}
+.pixel-btn:active{transform:translate(2px,2px);box-shadow:none;}
+.pixel-btn.danger{background:#b22222;}
+.pixel-btn.danger:hover{background:#8b1a1a;}
+
+/* ====== 像素卡片 ====== */
+.pixel-card{
+  background:#8b4513;
+  border:6px solid #5d2c0f;
+  box-shadow:0 0 0 2px #3e1e0a,4px 4px 8px rgba(0,0,0,.4);
+  padding:12px;
+  margin-bottom:16px;
+}
+.pixel-card h2{margin:0 0 8px;font-size:20px;text-shadow:1px 1px 0 #5d2c0f;}
+
+/* ====== 表单元素 ====== */
+.pixel-input{
+  width:100%;
+  padding:4px 6px;
+  margin:4px 0;
+  border:2px solid #5d2c0f;
+  background:#fde5a4;
+  color:#3e1e0a;
+  font-size:10px;
+}
+.seat-map-header{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  flex-wrap:wrap;
+  gap:8px;
+}
+.seat-summary{line-height:2;color:#fde5a4;}
+.seat-legend{display:flex;gap:14px;flex-wrap:wrap;margin:10px 0;}
+.legend-item{display:flex;align-items:center;gap:6px;}
+.legend-dot{width:12px;height:12px;border:2px solid #3e1e0a;display:inline-block;}
+.legend-dot.available{background:#9acd32;}
+.legend-dot.occupied{background:#ff6b5f;}
+.table-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;}
+.table-card{background:#6b3512;border:3px solid #5d2c0f;padding:10px;}
+.table-name{font-size:13px;margin:0 0 10px;}
+.seat-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(58px,1fr));gap:7px;}
+.seat-cell{
+  min-height:48px;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  gap:5px;
+  padding:5px 3px;
+  border:2px solid #3e1e0a;
+  text-align:center;
+  font-size:8px;
+}
+.seat-cell.available{background:#9acd32;color:#20320e;}
+.seat-cell.available *{color:#20320e;}
+.seat-cell.occupied{background:#ff6b5f;color:#3e1e0a;}
+.seat-cell.occupied *{color:#3e1e0a;}
+.seat-state{font-size:7px;}
+.seat-error{color:#ffd1cb;margin:8px 0 0;}
+</style>
+<style>
+*{box-sizing:border-box;font-family:Inter,"Segoe UI","Microsoft YaHei",sans-serif;font-size:inherit;image-rendering:auto;color:#f8f1ed;}
+body{
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  align-content:start;
+  gap:16px;
+  max-width:1440px;
+  margin:0 auto;
+  padding:36px clamp(18px,4vw,56px);
+  min-height:100vh;
+  font-size:14px;
+  line-height:1.55;
+  background:radial-gradient(ellipse at 85% 0%,rgba(119,49,56,.3),transparent 38%),#170e12;
+}
+a{color:#f3d28e;text-decoration:none;}
+a:hover{color:#ffe7b5;}
+.pixel-title{
+  display:block;
+  grid-column:1/-1;
+  margin:0 0 6px;
+  color:#fff9f4;
+  font-size:clamp(26px,4vw,36px);
+  font-weight:750;
+  letter-spacing:-.04em;
+  text-shadow:none;
+}
+.pixel-title:after{
+  display:block;
+  margin-top:8px;
+  color:#baaaad;
+  content:"2027 YEAR OF THE GOAT · ANNUAL CELEBRATION";
+  font-size:11px;
+  font-weight:500;
+  letter-spacing:.12em;
+}
+.pixel-bar{width:9px;height:9px;margin-left:8px;border:0;border-radius:50%;vertical-align:middle;}
+.pixel-bar.on{background:#6fda9c;box-shadow:0 0 0 4px rgba(111,218,156,.12);}
+.pixel-bar.off{background:#fa7770;box-shadow:0 0 0 4px rgba(250,119,112,.12);}
+.pixel-btn{
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  min-height:38px;
+  padding:0 14px;
+  margin:5px 8px 3px 0;
+  border:1px solid rgba(246,211,154,.35);
+  border-radius:10px;
+  background:linear-gradient(135deg,#f3d28e,#d7a85d);
+  box-shadow:none;
+  color:#2d1c19;
+  cursor:pointer;
+  font-size:12px;
+  font-weight:700;
+  transition:transform .16s ease,filter .16s ease;
+}
+.pixel-btn:hover{background:linear-gradient(135deg,#ffe5ad,#e7bd77);filter:brightness(1.03);transform:translateY(-1px);}
+.pixel-btn:active{transform:translateY(0);box-shadow:none;}
+.pixel-btn.danger{border-color:rgba(255,132,126,.3);background:#8d3e43;color:#fff4f1;}
+.pixel-btn.danger:hover{background:#a94e53;}
+.pixel-card{
+  min-width:0;
+  margin:0;
+  padding:22px;
+  border:1px solid rgba(255,247,239,.1);
+  border-radius:17px;
+  background:linear-gradient(145deg,rgba(52,34,40,.94),rgba(38,25,30,.94));
+  box-shadow:0 16px 40px rgba(0,0,0,.14),inset 0 1px rgba(255,255,255,.035);
+}
+.pixel-card h2{
+  margin:0 0 15px;
+  color:#fff7f0;
+  font-size:16px;
+  font-weight:700;
+  letter-spacing:-.01em;
+  text-shadow:none;
+}
+.pixel-card.seatmap-card{grid-column:1/-1;}
+.pixel-input{
+  width:100%;
+  min-height:42px;
+  padding:10px 12px;
+  margin:5px 0;
+  border:1px solid rgba(255,255,255,.13);
+  border-radius:9px;
+  outline:none;
+  background:rgba(13,8,10,.3);
+  color:#fff7f0;
+  font-size:13px;
+}
+.pixel-input:focus{border-color:rgba(243,210,142,.7);box-shadow:0 0 0 3px rgba(243,210,142,.1);}
+input[type="file"]{padding:8px;}
+form{margin:0;}
+.seat-map-header h2{margin-bottom:4px;}
+.seat-summary{line-height:1.8;color:#d4c6c7;font-size:12px;}
+.seat-legend{display:flex;gap:14px;flex-wrap:wrap;margin:10px 0;}
+.legend-item{display:flex;align-items:center;gap:6px;color:#d4c6c7;font-size:11px;}
+.legend-dot{width:12px;height:12px;border:0;border-radius:50%;display:inline-block;}
+.legend-dot.available{background:#81d49a;}
+.legend-dot.occupied{background:#fa9287;}
+.table-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;}
+.table-card{background:rgba(255,255,255,.035);border:1px solid rgba(255,255,255,.09);border-radius:12px;padding:13px;}
+.table-name{font-size:13px;margin:0 0 10px;color:#fff7f0;}
+.seat-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(58px,1fr));gap:7px;}
+.seat-cell{
+  min-height:52px;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  gap:5px;
+  padding:6px 3px;
+  border:1px solid rgba(255,255,255,.12);
+  border-radius:8px;
+  text-align:center;
+  font-size:8px;
+}
+.seat-cell.available{background:rgba(105,185,131,.17);color:#b6edc4;}
+.seat-cell.available *{color:#b6edc4;}
+.seat-cell.occupied{background:rgba(238,119,111,.18);color:#ffc1b8;}
+.seat-cell.occupied *{color:#ffc1b8;}
+.seat-state{font-size:7px;}
+.seat-error{color:#ffaaa3;margin:8px 0 0;font-size:12px;}
+@media(max-width:720px){
+  body{grid-template-columns:minmax(0,1fr);padding:24px 16px;}
+  .pixel-title,.pixel-card.seatmap-card{grid-column:1;}
+  .pixel-card{padding:18px;}
+}
+</style>
+</head>
+<body>
+
+<!-- 像素标题 + 状态灯 -->
+<div class="pixel-title">
+  <span data-zh="年会管理工作台" data-en="Gala Admin Console">年会管理工作台</span>
+</div>
+
+<!-- 1. 全局开关 -->
+<div class="pixel-card">
+  <h2><span data-zh="签到控制" data-en="Check-in control">签到控制</span>
+    <!-- 长方形状态条 -->
+    <span class="pixel-bar {{ LIGHT_CLASS }}"></span>
+  </h2>
+
+  <form action="/admin/open" method="post" onsubmit="return confirmAction('open')">
+    <input type="hidden" name="password" value="{{ ADMIN_PASSWORD }}">
+    <button class="pixel-btn" data-zh="开放签到" data-en="Open check-in">开放签到</button>
+  </form>
+  <form action="/admin/close" method="post" onsubmit="return confirmAction('close')">
+    <input type="hidden" name="password" value="{{ ADMIN_PASSWORD }}">
+    <button class="pixel-btn danger" data-zh="关闭签到" data-en="Close check-in">关闭签到</button>
+  </form>
+</div>
+
+<!-- 座位实时状态 -->
+<div class="pixel-card seatmap-card">
+  <div class="seat-map-header">
+    <h2 data-zh="实时座位状态" data-en="Live seating map">实时座位状态</h2>
+    <button class="pixel-btn" id="refresh-seats" type="button" data-zh="立即刷新" data-en="Refresh now">立即刷新</button>
+  </div>
+  <div class="seat-summary" id="seat-summary" aria-live="polite" data-zh="正在加载座位状态..." data-en="Loading seat status...">正在加载座位状态...</div>
+  <div class="seat-legend" aria-label="座位状态图例">
+    <span class="legend-item"><i class="legend-dot available"></i><span data-zh="待签到 / 未占用" data-en="Not checked in / Available">待签到 / 未占用</span></span>
+    <span class="legend-item"><i class="legend-dot occupied"></i><span data-zh="已签到 / 已占用" data-en="Checked in / Occupied">已签到 / 已占用</span></span>
+  </div>
+  <div class="table-grid" id="table-grid"></div>
+  <p class="seat-error" id="seat-error" role="status"></p>
+</div>
+
+<!-- 2. 批量查询 -->
+<div class="pixel-card">
+  <h2 data-zh="批量查询" data-en="Attendee queries">批量查询</h2>
+  <form action="/admin/query_all" method="post">
+    <input type="hidden" name="password" value="{{ ADMIN_PASSWORD }}">
+    <button class="pixel-btn" data-zh="查询所有人员" data-en="All attendees">全表查询</button>
+  </form>
+  <form action="/admin/query_remaining" method="post">
+    <input type="hidden" name="password" value="{{ ADMIN_PASSWORD }}">
+    <button class="pixel-btn" data-zh="查询未签到人员" data-en="Not checked in">查询剩余</button>
+  </form>
+  <h2 data-zh="高级查询" data-en="Advanced queries">高级查询</h2>
+  <form action="/admin/v2/query_all" method="post">
+    <input type="hidden" name="password" value="{{ ADMIN_PASSWORD }}">
+    <button class="pixel-btn" data-zh="高级查询 · 全部人员" data-en="Advanced · All attendees">全表高级查询</button>
+  </form>
+  <form action="/admin/v2/winners" method="post">
+    <input type="hidden" name="password" value="{{ ADMIN_PASSWORD }}">
+    <button class="pixel-btn" data-zh="高级查询 · 中奖名单" data-en="Advanced · Winners">中奖名单高级查询</button>
+  </form>
+</div>
+
+<!-- 3. 单查 -->
+<div class="pixel-card">
+  <h2 data-zh="单人查询" data-en="Find an attendee"> 单独查询 </h2>
+  <form action="/admin/query" method="post">
+    <input type="hidden" name="password" value="{{ ADMIN_PASSWORD }}">
+    <input class="pixel-input" type="number" name="lottery_code" placeholder="Lottery Code" data-zh="抽奖码" data-en="Lottery code" data-i18n-attribute="placeholder" required>
+    <button class="pixel-btn" data-zh="查询" data-en="Search">Query</button>
+  </form>
+</div>
+
+<!-- 中奖名单 -->
+<div class="pixel-card">
+  <h2 data-zh="中奖名单" data-en="Winners">查看中奖名单</h2>
+  <form action="/admin/winners" method="post">
+    <input type="hidden" name="password" value="{{ ADMIN_PASSWORD }}">
+    <button class="pixel-btn" type="submit" data-zh="查看中奖名单" data-en="View winners">查看中奖名单</button>
+  </form>
+</div>
+
+<!-- 4. 添加用户 -->
+<div class="pixel-card">
+  <h2 data-zh="手动添加人员" data-en="Add attendee">手动添加用户</h2>
+  <form action="/admin/add" method="post">
+    <input type="hidden" name="password" value="{{ ADMIN_PASSWORD }}">
+    <input class="pixel-input" type="text" name="reg_code" placeholder="6-digit Reg Code" data-zh="6 位注册码" data-en="6-digit registration code" data-i18n-attribute="placeholder" required>
+    <input class="pixel-input" type="text" name="seat_number" placeholder="Seat Number" data-zh="座位号" data-en="Seat number" data-i18n-attribute="placeholder" required>
+    <input class="pixel-input" type="text" name="table_number" placeholder="Table Number" data-zh="桌号" data-en="Table number" data-i18n-attribute="placeholder" required>
+    <button class="pixel-btn" data-zh="添加人员" data-en="Add attendee">Add</button>
+  </form>
+</div>
+
+<!-- 5. 修改用户 -->
+<div class="pixel-card">
+  <h2 data-zh="修改人员信息" data-en="Update attendee">手动修改用户</h2>
+  <form action="/admin/update" method="post">
+    <input type="hidden" name="password" value="{{ ADMIN_PASSWORD }}">
+    <input class="pixel-input" type="number" name="lottery_code" placeholder="Lottery Code" data-zh="抽奖码" data-en="Lottery code" data-i18n-attribute="placeholder" required>
+    <input class="pixel-input" type="text" name="seat_number" placeholder="New Seat" data-zh="新座位号" data-en="New seat number" data-i18n-attribute="placeholder">
+    <input class="pixel-input" type="text" name="table_number" placeholder="New Table" data-zh="新桌号" data-en="New table number" data-i18n-attribute="placeholder">
+    <input class="pixel-input" type="number" name="is_signed" placeholder="Signed? 0/1" data-zh="已签到？0/1" data-en="Checked in? 0/1" data-i18n-attribute="placeholder" min="0" max="1">
+    <button class="pixel-btn" data-zh="保存修改" data-en="Save changes">Update</button>
+  </form>
+</div>
+
+<!-- 6. 删除用户 -->
+<div class="pixel-card">
+  <h2 data-zh="删除人员" data-en="Delete attendee">删除用户</h2>
+  <form action="/admin/delete" method="post" onsubmit="return confirmAction('delete')">
+    <input type="hidden" name="password" value="{{ ADMIN_PASSWORD }}">
+    <input class="pixel-input" type="number" name="lottery_code" placeholder="Lottery Code" data-zh="抽奖码" data-en="Lottery code" data-i18n-attribute="placeholder" required>
+    <button class="pixel-btn danger" data-zh="删除" data-en="Delete">Delete</button>
+  </form>
+</div>
+
+<!-- 7. 危险操作 -->
+<div class="pixel-card">
+  <h2 data-zh="危险操作" data-en="Danger zone">Danger Zone</h2>
+  <form action="/admin/truncate" method="post" onsubmit="return confirmAction('truncate')">
+    <input type="hidden" name="password" value="{{ ADMIN_PASSWORD }}">
+    <button class="pixel-btn danger" data-zh="删除全部数据" data-en="Delete all data">Delete All</button>
+  </form>
+</div>
+
+<!-- 8. CSV 上传 -->
+<div class="pixel-card">
+  <h2 data-zh="批量上传人员" data-en="Bulk upload attendees">批量上传用户</h2>
+  <form action="/admin/upload_csv" method="post" enctype="multipart/form-data">
+    <input type="hidden" name="password" value="{{ ADMIN_PASSWORD }}">
+    <input class="pixel-input" type="file" name="file" accept=".csv" required>
+    <button class="pixel-btn" data-zh="上传 CSV" data-en="Upload CSV">Upload</button>
+  </form>
+  <p style="margin:4px 0 0;font-size:8px;">CSV: reg_code,seat_number,table_number</p>
+</div>
+
+<script>
+(() => {
+  const password = new URLSearchParams(window.location.search).get('password') || '';
+  const grid = document.getElementById('table-grid');
+  const summary = document.getElementById('seat-summary');
+  const error = document.getElementById('seat-error');
+  const refreshButton = document.getElementById('refresh-seats');
+
+  function renderSeatMap(seats) {
+    const isEnglish = window.eventLanguage === 'en';
+    const tables = new Map();
+    seats.forEach((seat) => {
+      const tableNumber = String(seat.table_number || (isEnglish ? 'Unassigned' : '未分桌'));
+      if (!tables.has(tableNumber)) tables.set(tableNumber, []);
+      tables.get(tableNumber).push(seat);
+    });
+
+    grid.replaceChildren();
+    const sortedTables = Array.from(tables.entries()).sort(([a], [b]) =>
+      a.localeCompare(b, undefined, { numeric: true })
+    );
+    sortedTables.forEach(([tableNumber, tableSeats]) => {
+      const card = document.createElement('section');
+      card.className = 'table-card';
+      const heading = document.createElement('h3');
+      heading.className = 'table-name';
+      heading.textContent = (isEnglish ? 'Table ' : '桌号 ') + tableNumber;
+      const seatGrid = document.createElement('div');
+      seatGrid.className = 'seat-grid';
+      tableSeats.forEach((seat) => {
+        const occupied = Boolean(seat.is_signed);
+        const cell = document.createElement('div');
+        cell.className = 'seat-cell ' + (occupied ? 'occupied' : 'available');
+        const number = document.createElement('strong');
+        number.textContent = (isEnglish ? 'Seat ' : '座位 ') + seat.seat_number;
+        const state = document.createElement('span');
+        state.className = 'seat-state';
+        state.textContent = occupied
+          ? (isEnglish ? 'Occupied' : '已占用')
+          : (isEnglish ? 'Available' : '待签到');
+        cell.append(number, state);
+        seatGrid.appendChild(cell);
+      });
+      card.append(heading, seatGrid);
+      grid.appendChild(card);
+    });
+
+    const occupied = seats.filter((seat) => seat.is_signed).length;
+    summary.textContent = isEnglish
+      ? seats.length + ' seats assigned · ' + occupied + ' occupied · ' +
+        (seats.length - occupied) + ' available · Refreshes every 5 seconds'
+      : '已分配 ' + seats.length + ' 个座位 · 已占用 ' + occupied +
+        ' · 待签到 ' + (seats.length - occupied) + ' · 每 5 秒自动更新';
+  }
+
+  async function refreshSeats() {
+    refreshButton.disabled = true;
+    error.textContent = '';
+    try {
+      const response = await fetch('/admin/seating?password=' + encodeURIComponent(password));
+      if (!response.ok) throw new Error(window.eventLanguage === 'en'
+        ? 'Unable to load seats (HTTP ' + response.status + ')'
+        : '获取座位状态失败（HTTP ' + response.status + '）');
+      const data = await response.json();
+      renderSeatMap(data.seats);
+    } catch (err) {
+      error.textContent = err.message || (window.eventLanguage === 'en'
+        ? 'Unable to load seats. Please try again.'
+        : '获取座位状态失败，请稍后重试。');
+    } finally {
+      refreshButton.disabled = false;
+    }
+  }
+
+  refreshButton.addEventListener('click', refreshSeats);
+  window.addEventListener('event-language-change', refreshSeats);
+  refreshSeats();
+  window.setInterval(refreshSeats, 5000);
+})();
+</script>
+
+{{ LANGUAGE_TOGGLE_SCRIPT }}</body>
+</html>

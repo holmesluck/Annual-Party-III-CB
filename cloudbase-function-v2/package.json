@@ -1,0 +1,19 @@
+{
+  "name": "annual-party-cloudbase-function-v2",
+  "version": "1.0.0",
+  "private": true,
+  "main": "index.js",
+  "scripts": {
+    "start": "node index.js",
+    "test": "node --test",
+    "build:frontend": "powershell -NoProfile -ExecutionPolicy Bypass -File .\\build-frontend.ps1"
+  },
+  "engines": {
+    "node": "24.x"
+  },
+  "dependencies": {
+    "csv-parse": "^7.0.3",
+    "express": "^5.1.0",
+    "multer": "^2.0.2"
+  }
+}

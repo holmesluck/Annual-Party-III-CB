@@ -50,6 +50,12 @@ The response is `{"eligible": true}` only after check-in (`is_signed = true`);
 an unregistered code returns 404. Keep the API key only in the raffle service's
 server-side configuration, and use HTTPS.
 
+## CloudBase Function V2
+
+The Node.js 24 HTTP-function migration, CloudBase PostgreSQL REST setup, and
+deployment steps are documented in
+[`cloudbase-function-v2/README.md`](./cloudbase-function-v2/README.md).
+
 ## Simulate a prize claim
 
 Import `fastapi-checkin/test_attendees.csv` from the admin page. The test data

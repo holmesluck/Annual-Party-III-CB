@@ -1,0 +1,14 @@
+{
+  "functionRoot": "./cloudbase-function-v2",
+  "functions": [
+    {
+      "name": "annual-party-api",
+      "dir": "./cloudbase-function-v2",
+      "type": "HTTP",
+      "runtime": "Nodejs24.14",
+      "timeout": 900,
+      "installDependency": true,
+      "public": true
+    }
+  ]
+}

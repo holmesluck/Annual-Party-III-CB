@@ -1,0 +1,55 @@
+
+<script>
+(() => {
+  const button = document.createElement('button');
+  button.type = 'button';
+  button.className = 'language-toggle';
+  button.setAttribute('aria-label', 'Switch language');
+  const host = document.querySelector('.page-header') ||
+    document.querySelector('.pixel-title') || document.body;
+  host.appendChild(button);
+
+  const style = document.createElement('style');
+  style.textContent = '.language-toggle{min-height:36px;padding:0 12px;border:1px solid rgba(243,210,142,.45);border-radius:999px;background:rgba(255,255,255,.06);color:#f3d28e;cursor:pointer;font-size:12px;font-weight:700}.page-header .language-toggle{margin-left:auto;white-space:nowrap}.pixel-title .language-toggle{float:right}';
+  document.head.appendChild(style);
+
+  function applyLanguage(language) {
+    document.documentElement.lang = language === 'zh' ? 'zh-CN' : 'en';
+    document.body.dataset.language = language;
+    window.eventLanguage = language;
+    document.querySelectorAll('[data-zh][data-en]').forEach((element) => {
+      const attribute = element.dataset.i18nAttribute;
+      if (attribute) element.setAttribute(attribute, element.dataset[language]);
+      else element.textContent = element.dataset[language];
+    });
+    document.querySelectorAll('[data-bool]').forEach((element) => {
+      element.textContent = language === 'zh'
+        ? (element.dataset.bool === 'true' ? '是' : '否')
+        : (element.dataset.bool === 'true' ? 'Yes' : 'No');
+    });
+    button.textContent = language === 'zh' ? 'EN' : '中文';
+    button.setAttribute('aria-label', language === 'zh' ? 'Switch to English' : '切换到中文');
+    document.title = document.body.dataset.title
+      ? document.body.dataset.title.split('|')[language === 'zh' ? 0 : 1].trim()
+      : document.title;
+    window.dispatchEvent(new CustomEvent('event-language-change'));
+  }
+
+  window.confirmAction = (action) => {
+    const confirmations = {
+      zh: { delete: '确认删除这条记录吗？', truncate: '确认删除全部记录吗？', open: '要开放签到吗？', close: '要关闭签到吗？' },
+      en: { delete: 'Delete this attendee?', truncate: 'Delete ALL attendee records?', open: 'Open check-in?', close: 'Close check-in?' }
+    };
+    return window.confirm(confirmations[window.eventLanguage][action]);
+  };
+
+  const savedLanguage = localStorage.getItem('annual-gala-language');
+  let language = savedLanguage === 'en' ? 'en' : 'zh';
+  button.addEventListener('click', () => {
+    language = language === 'zh' ? 'en' : 'zh';
+    localStorage.setItem('annual-gala-language', language);
+    applyLanguage(language);
+  });
+  applyLanguage(language);
+})();
+</script>
