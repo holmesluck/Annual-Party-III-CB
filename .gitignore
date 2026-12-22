@@ -208,6 +208,11 @@ cython_debug/
 # Temporary file for partial code execution
 tempCodeRunnerFile.py
 
+# Local workspace and frontend dependencies
+.vscode/
+node_modules/
+.DS_Store
+
 # Ruff stuff:
 .ruff_cache/
 

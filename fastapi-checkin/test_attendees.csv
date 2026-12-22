@@ -1,0 +1,13 @@
+reg_code,seat_number,table_number,is_signed,result,special_claim_status
+900001,A1,1,false,,false
+900002,A2,1,false,,false
+900003,A3,1,true,,false
+900004,A4,1,true,一等奖,false
+900005,A5,1,false,,false
+900006,B1,2,false,,false
+900007,B2,2,true,,false
+900008,B3,2,true,二等奖,false
+900009,C1,3,false,,false
+900010,C2,3,true,特等奖,false
+900011,C3,3,false,,false
+900012,C4,3,false,,false
