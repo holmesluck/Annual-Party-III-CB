@@ -1,5 +1,5 @@
-# Annual-Party-II
-This is version 2 of the online registration platform for our company's annual party
+# Annual-Party-III
+This is version III of the online registration platform for our company's annual party,deployed to cloudbase of tencent
 
 ## Local setup
 
